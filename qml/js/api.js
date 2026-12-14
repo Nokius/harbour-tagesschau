@@ -28,6 +28,7 @@ function homepageUrl() { return BASE + "homepage" }
 function ressortUrl(ressort) { return BASE + "news?ressort=" + encodeURIComponent(ressort) }
 function regionUrl(regionId) { return BASE + "news?regions=" + regionId }
 function channelsUrl() { return BASE + "channels" }
+function searchUrl(query) { return "https://tagesschau.de/api4/search/?searchText=" + encodeURIComponent(query) }
 
 // GET + JSON.parse. Calls onSuccess(data) or onError(message).
 function getJson(url, onSuccess, onError) {
@@ -131,6 +132,67 @@ function toTeasers(items) {
     if (!items) return result
     for (var i = 0; i < items.length; i++) result.push(toTeaser(items[i]))
     return result
+}
+
+// Normalise a search result item into a flat object for list delegates.
+function toSearchResult(item) {
+    return {
+        type: "story",
+        title: item.title || "",
+        topline: item.topline || "",
+        firstSentence: item.firstSentence || item.teaserText || "",
+        date: formatDate(item.date),
+        image: imageUrl(item.teaserImage, "16x9", 640),
+        details: item.details || "",
+        shareURL: item.shareURL || item.detailsweb || "",
+        stream: item.type === "video" ? videoStream(item.streams) : "",
+        breakingNews: !!item.breakingNews
+    }
+}
+
+function toSearchResults(items) {
+    var result = []
+    if (!items) return result
+    for (var i = 0; i < items.length; i++) result.push(toSearchResult(items[i]))
+    return result
+}
+
+// Bookmark storage using QSettings
+function bookmarkKey(id) { return "bookmarks/" + id }
+function loadBookmarks() {
+    var bookmarks = []
+    var settings = Qt.createQmlObject("import Qt.labs.settings 1.0; Settings {}", page)
+    var keys = settings.allKeys()
+    for (var i = 0; i < keys.length; i++) {
+        if (keys[i].indexOf("bookmarks/") === 0) {
+            try {
+                var data = JSON.parse(settings.value(keys[i]))
+                bookmarks.push(data)
+            } catch (e) {
+                console.log("Failed to parse bookmark:", keys[i])
+            }
+        }
+    }
+    return bookmarks
+}
+function saveBookmark(teaser) {
+    if (!teaser || !teaser.shareURL) return false
+    var settings = Qt.createQmlObject("import Qt.labs.settings 1.0; Settings {}", page)
+    var key = bookmarkKey(teaser.shareURL)
+    settings.setValue(key, JSON.stringify(teaser))
+    return true
+}
+function removeBookmark(teaser) {
+    if (!teaser || !teaser.shareURL) return false
+    var settings = Qt.createQmlObject("import Qt.labs.settings 1.0; Settings {}", page)
+    var key = bookmarkKey(teaser.shareURL)
+    settings.remove(key)
+    return true
+}
+function isBookmarked(teaser) {
+    if (!teaser || !teaser.shareURL) return false
+    var settings = Qt.createQmlObject("import Qt.labs.settings 1.0; Settings {}", page)
+    return settings.contains(bookmarkKey(teaser.shareURL))
 }
 
 // Normalise the "content" array of a details document into render blocks:

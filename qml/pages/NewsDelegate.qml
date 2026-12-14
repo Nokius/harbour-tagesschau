@@ -7,21 +7,36 @@ import QtQuick 2.0
 import Sailfish.Silica 1.0
 
 // One teaser (see Api.toTeaser). Expects `teaser` to be set by the view.
+// Requires `pageStack` to be available in the parent context.
 ListItem {
     id: item
 
     property var teaser
     property bool showImage: true
+    property bool bookmarked: false
 
     function open() {
         if (teaser.type === "video" && teaser.stream) {
-            pageStack.push(Qt.resolvedUrl("MediaPlayerPage.qml"),
-                           { title: teaser.title, source: teaser.stream, image: teaser.image })
+            if (typeof pageStack !== "undefined") {
+                pageStack.push(Qt.resolvedUrl("MediaPlayerPage.qml"),
+                               { title: teaser.title, source: teaser.stream, image: teaser.image })
+            }
         } else if (teaser.type === "webview" || !teaser.details) {
             if (teaser.shareURL) Qt.openUrlExternally(teaser.shareURL)
         } else {
-            pageStack.push(Qt.resolvedUrl("DetailsPage.qml"), { url: teaser.details })
+            if (typeof pageStack !== "undefined") {
+                pageStack.push(Qt.resolvedUrl("DetailsPage.qml"), { url: teaser.details })
+            }
         }
+    }
+
+    function toggleBookmark() {
+        if (item.bookmarked) {
+            Api.removeBookmark(item.teaser)
+        } else {
+            Api.saveBookmark(item.teaser)
+        }
+        item.bookmarked = !item.bookmarked
     }
 
     width: parent ? parent.width : 0
@@ -39,6 +54,15 @@ ListItem {
             visible: !!item.teaser.shareURL
             onClicked: Clipboard.text = item.teaser.shareURL
         }
+        MenuItem {
+            text: item.bookmarked ? "Von Favoriten entfernen" : "Zu Favoriten hinzufügen"
+            iconSource: "image://theme/icon-m-favorite" + (item.bookmarked ? "-off" : "")
+            onClicked: item.toggleBookmark()
+        }
+    }
+
+    Component.onCompleted: {
+        item.bookmarked = Api.isBookmarked(item.teaser)
     }
 
     Column {
