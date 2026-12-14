@@ -41,3 +41,9 @@ RPMS/*
 
 # .list files
 *.list
+
+# Build output
+/harbour-tagesschau
+*.o
+.qmake.stash
+RPMS/

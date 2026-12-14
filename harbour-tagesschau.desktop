@@ -5,3 +5,7 @@ Icon=harbour-tagesschau
 Exec=harbour-tagesschau
 Name=Tagesschau
 
+[X-Sailjail]
+Permissions=Internet;Audio
+OrganizationName=org.nokius
+ApplicationName=harbour-tagesschau

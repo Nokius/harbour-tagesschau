@@ -1,53 +1,85 @@
 /*
-                  Copyright (C) 2015 Nokius
-
-This work is free. You can redistribute it and/or modify it under the
-terms of the Do What The Fuck You Want To Public License, Version 2,
-as published by Sam Hocevar. See below for more details.
-
-        DO WHAT THE FUCK YOU WANT TO PUBLIC LICENSE
-                    Version 2, December 2004
-
- Copyright (C) 2004 Sam Hocevar <sam@hocevar.net>
-
- Everyone is permitted to copy and distribute verbatim or modified
- copies of this license document, and changing it is allowed as long
- as the name is changed.
-
-            DO WHAT THE FUCK YOU WANT TO PUBLIC LICENSE
-   TERMS AND CONDITIONS FOR COPYING, DISTRIBUTION AND MODIFICATION
-
-  0. You just DO WHAT THE FUCK YOU WANT TO.
+  Copyright (C) 2015-2026 Nokius
+  Licensed under the WTFPL, Version 2. See LICENSE for details.
 */
 
 import QtQuick 2.0
 import Sailfish.Silica 1.0
+import "../js/api.js" as Api
 
-
+// Livestream and latest broadcasts (channels) followed by the latest videos.
 Page {
-    id: videoPage
+    id: page
 
-    SilicaFlickable {
+    property int pending: 0
+    property string error: ""
+    property var channels: []
+    property var videos: []
+
+    function rebuild() {
+        videoModel.clear()
+        var i
+        for (i = 0; i < channels.length; i++) {
+            channels[i].section = "Sendungen"
+            videoModel.append(channels[i])
+        }
+        for (i = 0; i < videos.length; i++) {
+            videos[i].section = "Videos"
+            videoModel.append(videos[i])
+        }
+    }
+
+    function load() {
+        if (pending > 0) return
+        pending = 2
+        error = ""
+        function done() { if (--pending === 0) rebuild() }
+        function fail(msg) { error = msg; done() }
+        Api.getJson(Api.channelsUrl(), function(data) {
+            channels = Api.toTeasers(data.channels)
+            done()
+        }, fail)
+        Api.getJson(Api.ressortUrl("video"), function(data) {
+            videos = Api.toTeasers(data.news)
+            done()
+        }, fail)
+    }
+
+    Component.onCompleted: load()
+
+    ListModel { id: videoModel }
+
+    SilicaListView {
+        id: listView
         anchors.fill: parent
+        model: videoModel
+        spacing: Theme.paddingMedium
+
+        header: PageHeader { title: "Video" }
+        section.property: "section"
+        section.delegate: SectionHeader { text: section }
+
+        delegate: NewsDelegate { teaser: model }
 
         PullDownMenu {
+            busy: page.pending > 0
             MenuItem {
                 text: "Aktualisieren"
-                //TODO
+                onClicked: page.load()
             }
         }
-        contentHeight: videoColumn
 
-        Column {
-            id: videoColumn
-            width: videoPage.width
-
-            PageHeader {
-                title: "Video"
-            }
-            Label {
-                text: "TODO"
-            }
+        ViewPlaceholder {
+            enabled: page.pending === 0 && listView.count === 0
+            text: page.error || "Keine Videos"
         }
+
+        VerticalScrollDecorator {}
+    }
+
+    BusyIndicator {
+        anchors.centerIn: parent
+        size: BusyIndicatorSize.Large
+        running: page.pending > 0 && listView.count === 0
     }
 }
