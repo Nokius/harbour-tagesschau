@@ -21,6 +21,7 @@ Page {
         ListElement { name: "Wissen";     icon: "images/kultur.svg";     ressort: "wissen";     target: "";                 link: "" }
         ListElement { name: "Video";      icon: "images/video.svg";      ressort: "";           target: "VideoPage.qml";    link: "" }
         ListElement { name: "Audio";      icon: "images/audio.svg";      ressort: "";           target: "AudioPage.qml";    link: "" }
+        ListElement { name: "Suche";      icon: "images/suche.svg";      ressort: "";           target: "SearchPage.qml"; link: "" }
         ListElement { name: "Impressum";  icon: "images/impressum.svg";  ressort: "";           target: "";                 link: "https://www.tagesschau.de/impressum" }
         ListElement { name: "Über";       icon: "images/ueber.svg";      ressort: "";           target: "AboutPage.qml";    link: "" }
         ListElement { name: "Kontakt";    icon: "images/kontakt.svg";    ressort: "";           target: "KontaktPage.qml";  link: "" }
