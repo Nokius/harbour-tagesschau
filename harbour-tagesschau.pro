@@ -1,44 +1,21 @@
-# NOTICE:
-#
-# Application name defined in TARGET has a corresponding QML filename.
-# If name defined in TARGET is changed, the following needs to be done
-# to match new name:
-#   - corresponding QML filename must be changed
-#   - desktop icon filename must be changed
-#   - desktop filename must be changed
-#   - icon definition filename in desktop file must be changed
-#   - translation filenames have to be changed
-
-# The name of your application
+# The name of your application. If changed, the QML main file, desktop file
+# and icon names have to be renamed accordingly.
 TARGET = harbour-tagesschau
 
 CONFIG += sailfishapp
 
+# Passed in by the .spec (qmake VERSION=...); fallback for Qt Creator builds.
+isEmpty(VERSION): VERSION = 0.2.0
+DEFINES += APP_VERSION=\\\"$$VERSION\\\"
+
 SOURCES += src/harbour-tagesschau.cpp
 
-OTHER_FILES += qml/harbour-tagesschau.qml \
-    qml/cover/CoverPage.qml \
-    rpm/harbour-tagesschau.changes.in \
+DISTFILES += \
+    qml/harbour-tagesschau.qml \
+    qml/cover/*.qml \
+    qml/pages/*.qml \
+    qml/js/*.js \
     rpm/harbour-tagesschau.spec \
-    rpm/harbour-tagesschau.yaml \
-    harbour-tagesschau.desktop \
-    qml/pages/MainPage.qml \
-    qml/pages/AboutPage.qml \
-    qml/pages/InlandPage.qml \
-    qml/pages/AuslandPage.qml \
-    qml/pages/WirtschaftPage.qml \
-    qml/pages/RegionalPage.qml \
-    qml/pages/WetterPage.qml \
-    qml/pages/KulturPage.qml \
-    qml/pages/KontaktPage.qml \
-    qml/pages/ImpressumPage.qml \
-    harbour-tagesschau.png \
-    harbour-tagesschau.svg \
-    qml/pages/MenuePage.qml \
-    qml/pages/VideoPage.qml \
-    qml/pages/AudioPage.qml \
-    qml/pages/BilderPage.qml \
-    qml/pages/DatenschutzPage.qml \
-    qml/pages/DetailsPage.qml
+    harbour-tagesschau.desktop
 
-
+SAILFISHAPP_ICONS = 86x86

@@ -1,23 +1,6 @@
 /*
-                  Copyright (C) 2015 Nokius
-
-This work is free. You can redistribute it and/or modify it under the
-terms of the Do What The Fuck You Want To Public License, Version 2,
-as published by Sam Hocevar. See below for more details.
-
-        DO WHAT THE FUCK YOU WANT TO PUBLIC LICENSE
-                    Version 2, December 2004
-
- Copyright (C) 2004 Sam Hocevar <sam@hocevar.net>
-
- Everyone is permitted to copy and distribute verbatim or modified
- copies of this license document, and changing it is allowed as long
- as the name is changed.
-
-            DO WHAT THE FUCK YOU WANT TO PUBLIC LICENSE
-   TERMS AND CONDITIONS FOR COPYING, DISTRIBUTION AND MODIFICATION
-
-  0. You just DO WHAT THE FUCK YOU WANT TO.
+  Copyright (C) 2015-2026 Nokius
+  Licensed under the WTFPL, Version 2. See LICENSE for details.
 */
 
 import QtQuick 2.0
@@ -25,24 +8,49 @@ import Sailfish.Silica 1.0
 
 CoverBackground {
     Image {
-        id: coverImage
-        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.centerIn: parent
+        width: parent.width * 0.8
+        fillMode: Image.PreserveAspectFit
         source: "images/cover.png"
-        opacity: 0.6
-    }
-    Label {
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.top: coverImage.bottom
-        //anchors.centerIn: parent
-        text: "Tagesschau"
+        opacity: 0.15
     }
 
-    /*CoverActionList {
+    Column {
+        anchors {
+            left: parent.left; right: parent.right; top: parent.top
+            margins: Theme.paddingLarge
+        }
+        spacing: Theme.paddingMedium
+
+        Label {
+            text: "tagesschau"
+            font.pixelSize: Theme.fontSizeSmall
+            color: Theme.highlightColor
+        }
+
+        Repeater {
+            model: app.homeNews.length > 0 ? app.homeNews.slice(0, 3) : []
+            Label {
+                width: parent.width
+                text: modelData.title
+                font.pixelSize: Theme.fontSizeExtraSmall
+                wrapMode: Text.Wrap
+                maximumLineCount: 3
+                truncationMode: TruncationMode.Fade
+            }
+        }
+    }
+
+    BusyIndicator {
+        anchors.centerIn: parent
+        size: BusyIndicatorSize.Medium
+        running: app.homeLoading
+    }
+
+    CoverActionList {
         CoverAction {
             iconSource: "image://theme/icon-cover-refresh"
-            action TODO
+            onTriggered: app.loadHome()
         }
-    }*/
+    }
 }
-
-

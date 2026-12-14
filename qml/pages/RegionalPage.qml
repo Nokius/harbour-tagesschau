@@ -1,53 +1,30 @@
 /*
-                  Copyright (C) 2015 Nokius
-
-This work is free. You can redistribute it and/or modify it under the
-terms of the Do What The Fuck You Want To Public License, Version 2,
-as published by Sam Hocevar. See below for more details.
-
-        DO WHAT THE FUCK YOU WANT TO PUBLIC LICENSE
-                    Version 2, December 2004
-
- Copyright (C) 2004 Sam Hocevar <sam@hocevar.net>
-
- Everyone is permitted to copy and distribute verbatim or modified
- copies of this license document, and changing it is allowed as long
- as the name is changed.
-
-            DO WHAT THE FUCK YOU WANT TO PUBLIC LICENSE
-   TERMS AND CONDITIONS FOR COPYING, DISTRIBUTION AND MODIFICATION
-
-  0. You just DO WHAT THE FUCK YOU WANT TO.
+  Copyright (C) 2015-2026 Nokius
+  Licensed under the WTFPL, Version 2. See LICENSE for details.
 */
 
 import QtQuick 2.0
 import Sailfish.Silica 1.0
-
+import "../js/api.js" as Api
 
 Page {
-    id: regionalPage
-
-    SilicaFlickable {
+    SilicaListView {
         anchors.fill: parent
+        model: Api.REGIONS
+        header: PageHeader { title: "Regional" }
 
-        PullDownMenu {
-            MenuItem {
-                text: "Aktualisieren"
-                //TODO
-            }
-        }
-        contentHeight: regionalColumn
-
-        Column {
-            id: regionalColumn
-            width: regionalPage.width
-
-            PageHeader {
-                title: "Regional"
-            }
+        delegate: BackgroundItem {
             Label {
-                text: "TODO\n http://www.tagesschau.de/api/regional/"
+                x: Theme.horizontalPageMargin
+                anchors.verticalCenter: parent.verticalCenter
+                text: modelData
+                color: parent.highlighted ? Theme.highlightColor : Theme.primaryColor
             }
+            // api2u region ids are 1-based in alphabetical order of the states
+            onClicked: pageStack.push(Qt.resolvedUrl("RessortPage.qml"),
+                                      { title: modelData, url: Api.regionUrl(index + 1) })
         }
+
+        VerticalScrollDecorator {}
     }
 }
