@@ -157,42 +157,53 @@ function toSearchResults(items) {
     return result
 }
 
-// Bookmark storage using QSettings
-function bookmarkKey(id) { return "bookmarks/" + id }
-function loadBookmarks() {
+// Bookmark storage using localStorage (no Qt.labs.settings!)
+function loadBookmarks(pageObj) {
     var bookmarks = []
-    var settings = Qt.createQmlObject("import Qt.labs.settings 1.0; Settings {}", page)
-    var keys = settings.allKeys()
-    for (var i = 0; i < keys.length; i++) {
-        if (keys[i].indexOf("bookmarks/") === 0) {
-            try {
-                var data = JSON.parse(settings.value(keys[i]))
-                bookmarks.push(data)
-            } catch (e) {
-                console.log("Failed to parse bookmark:", keys[i])
-            }
+    try {
+        var data = localStorage.getItem("bookmarks")
+        if (data) {
+            bookmarks = JSON.parse(data) || []
         }
+    } catch (e) {
+        console.log("Failed to load bookmarks:", e)
     }
     return bookmarks
 }
-function saveBookmark(teaser) {
+
+function saveBookmark(teaser, pageObj) {
     if (!teaser || !teaser.shareURL) return false
-    var settings = Qt.createQmlObject("import Qt.labs.settings 1.0; Settings {}", page)
-    var key = bookmarkKey(teaser.shareURL)
-    settings.setValue(key, JSON.stringify(teaser))
-    return true
+    var bookmarks = loadBookmarks(pageObj)
+    var existing = bookmarks.findIndex(function(b) { return b.shareURL === teaser.shareURL })
+    if (existing >= 0) bookmarks.splice(existing, 1)
+    bookmarks.push(teaser)
+    try {
+        localStorage.setItem("bookmarks", JSON.stringify(bookmarks))
+        return true
+    } catch (e) {
+        console.log("Failed to save bookmark:", e)
+        return false
+    }
 }
-function removeBookmark(teaser) {
+
+function removeBookmark(teaser, pageObj) {
     if (!teaser || !teaser.shareURL) return false
-    var settings = Qt.createQmlObject("import Qt.labs.settings 1.0; Settings {}", page)
-    var key = bookmarkKey(teaser.shareURL)
-    settings.remove(key)
-    return true
+    var bookmarks = loadBookmarks(pageObj)
+    var existing = bookmarks.findIndex(function(b) { return b.shareURL === teaser.shareURL })
+    if (existing >= 0) bookmarks.splice(existing, 1)
+    try {
+        localStorage.setItem("bookmarks", JSON.stringify(bookmarks))
+        return true
+    } catch (e) {
+        console.log("Failed to remove bookmark:", e)
+        return false
+    }
 }
-function isBookmarked(teaser) {
+
+function isBookmarked(teaser, pageObj) {
     if (!teaser || !teaser.shareURL) return false
-    var settings = Qt.createQmlObject("import Qt.labs.settings 1.0; Settings {}", page)
-    return settings.contains(bookmarkKey(teaser.shareURL))
+    var bookmarks = loadBookmarks(pageObj)
+    return bookmarks.some(function(b) { return b.shareURL === teaser.shareURL })
 }
 
 // Normalise the "content" array of a details document into render blocks:
@@ -261,10 +272,10 @@ function toBlocks(content) {
     return blocks
 }
 
-// Normalise a details document into { title, topline, date, image, shareURL, blocks }.
+// Convert a details JSON document into an article object.
+// Includes lead video (if present) and all content blocks.
 function toArticle(data) {
     var blocks = toBlocks(data.content)
-    // Lead video of a story, or a pure video document without content.
     var lead = data.video || (data.streams ? data : null)
     if (lead) {
         var stream = videoStream(lead.streams)
