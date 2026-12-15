@@ -16,7 +16,44 @@ Page {
         model: app.homeNews
         spacing: Theme.paddingMedium
 
-        header: PageHeader { title: "Nachrichtenüberblick" }
+        header: Column {
+            PageHeader { title: "Nachrichtenüberblick" }
+            Repeater {
+                model: app.breakingNews
+                Item {
+                    width: parent ? parent.width : 0
+                    height: Theme.paddingLarge * 2.4
+                    Rectangle {
+                        anchors.fill: parent
+                        color: "#b03a2e"
+                    }
+                    Label {
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.left: parent.left
+                        anchors.right: bannerIcon.right
+                        anchors.margins: Theme.paddingMedium
+                        text: "EILMELDUNG  " + modelData.title
+                        color: "white"
+                        font.bold: true
+                        elide: Text.ElideRight
+                    }
+                    Image {
+                        id: bannerIcon
+                        anchors.right: parent.right
+                        anchors.rightMargin: Theme.paddingLarge
+                        anchors.verticalCenter: parent.verticalCenter
+                        source: "image://theme/icon-m-alert"
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: {
+                            if (modelData.details)
+                                pageStack.push(Qt.resolvedUrl("DetailsPage.qml"), { url: modelData.details })
+                        }
+                    }
+                }
+            }
+        }
 
         delegate: NewsDelegate { teaser: modelData; bookmarked: Api.isBookmarked(modelData, app)
             onToggleBookmark: function(bookmarked) {

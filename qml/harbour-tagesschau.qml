@@ -13,6 +13,7 @@ ApplicationWindow {
 
     // Homepage teasers are kept app-wide so MainPage and the cover share them.
     property var homeNews: []
+    property var breakingNews: []
     property bool homeLoading: false
     property string homeError: ""
 
@@ -21,6 +22,10 @@ ApplicationWindow {
         homeError = ""
         Api.getJson(Api.homepageUrl(), function(data) {
             homeNews = Api.toTeasers(data.news)
+            var breaking = []
+            for (var i = 0; i < homeNews.length; i++)
+                if (homeNews[i].breakingNews) breaking.push(homeNews[i])
+            breakingNews = breaking
             homeLoading = false
         }, function(msg) {
             homeError = msg
