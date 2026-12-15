@@ -157,51 +157,60 @@ function toSearchResults(items) {
     return result
 }
 
-// Bookmark storage.
-// NOTE: Qt 5.6 QML has no `localStorage` global, and `Qt.labs.settings`
-// is not guaranteed to be present on Sailfish OS. Both throw at runtime.
-// Keep the store in memory (per app run) until a dependency-free,
-// persistent backend (e.g. QtQuick.LocalStorage) is verified on device.
-var _bookmarks = []
-
-function loadBookmarks(pageObj) {
-    return _bookmarks
+// Bookmark storage using QSettings (Qt.labs.settings).
+// PROVEN on device (build 86d7bf1): the Settings objects must be created
+// with a parent QML object, otherwise the component cannot be instantiated.
+// All call sites pass the root window (app) as anchor so that every page
+// and delegate shares ONE settings scope and therefore one bookmark list.
+function bookmarkKey(id) { return "bookmarks/" + id }
+function bookmarkSettings(anchor) {
+    return Qt.createQmlObject("import Qt.labs.settings 1.0; Settings {}", anchor || null)
 }
-
-function saveBookmark(teaser, pageObj) {
-    if (!teaser || !teaser.shareURL) return false
-    for (var i = 0; i < _bookmarks.length; i++) {
-        if (_bookmarks[i].shareURL === teaser.shareURL) {
-            _bookmarks[i] = teaser
-            return true
+function loadBookmarks(anchor) {
+    var bookmarks = []
+    var settings = bookmarkSettings(anchor)
+    if (!settings) return bookmarks
+    var keys = settings.allKeys()
+    for (var i = 0; i < keys.length; i++) {
+        if (keys[i].indexOf("bookmarks/") === 0) {
+            try {
+                var data = JSON.parse(settings.value(keys[i]))
+                bookmarks.push(data)
+            } catch (e) {
+                console.log("Failed to parse bookmark:", keys[i])
+            }
         }
     }
-    _bookmarks.push(teaser)
+    return bookmarks
+}
+function saveBookmark(teaser, anchor) {
+    if (!teaser || !teaser.shareURL) return false
+    var settings = bookmarkSettings(anchor)
+    if (!settings) return false
+    settings.setValue(bookmarkKey(teaser.shareURL), JSON.stringify(teaser))
     return true
 }
-
-function removeBookmark(teaser, pageObj) {
+function removeBookmark(teaser, anchor) {
     if (!teaser || !teaser.shareURL) return false
-    for (var i = 0; i < _bookmarks.length; i++) {
-        if (_bookmarks[i].shareURL === teaser.shareURL) {
-            _bookmarks.splice(i, 1)
-            return true
-        }
-    }
-    return false
-}
-
-function clearBookmarks() {
-    _bookmarks.splice(0, _bookmarks.length)
+    var settings = bookmarkSettings(anchor)
+    if (!settings) return false
+    settings.remove(bookmarkKey(teaser.shareURL))
     return true
 }
-
-function isBookmarked(teaser, pageObj) {
-    if (!teaser || !teaser.shareURL) return false
-    for (var i = 0; i < _bookmarks.length; i++) {
-        if (_bookmarks[i].shareURL === teaser.shareURL) return true
+function clearBookmarks(anchor) {
+    var settings = bookmarkSettings(anchor)
+    if (!settings) return false
+    var keys = settings.allKeys()
+    for (var i = 0; i < keys.length; i++) {
+        if (keys[i].indexOf("bookmarks/") === 0) settings.remove(keys[i])
     }
-    return false
+    return true
+}
+function isBookmarked(teaser, anchor) {
+    if (!teaser || !teaser.shareURL) return false
+    var settings = bookmarkSettings(anchor)
+    if (!settings) return false
+    return settings.contains(bookmarkKey(teaser.shareURL))
 }
 
 // Normalise the "content" array of a details document into render blocks:

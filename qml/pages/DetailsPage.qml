@@ -326,9 +326,10 @@ Page {
             Repeater {
                 model: block ? block.items : []
                 delegate: NewsDelegate { teaser: modelData; showImage: false
+                bookmarked: Api.isBookmarked(modelData, app)
                 onToggleBookmark: function(bookmarked) {
-                    if (bookmarked) Api.saveBookmark(modelData)
-                    else Api.removeBookmark(modelData)
+                    if (bookmarked) Api.saveBookmark(modelData, app)
+                    else Api.removeBookmark(modelData, app)
                 } }
             }
         }

@@ -18,10 +18,10 @@ Page {
 
         header: PageHeader { title: "Nachrichtenüberblick" }
 
-        delegate: NewsDelegate { teaser: modelData
+        delegate: NewsDelegate { teaser: modelData; bookmarked: Api.isBookmarked(modelData, app)
             onToggleBookmark: function(bookmarked) {
-                if (bookmarked) Api.saveBookmark(modelData)
-                else Api.removeBookmark(modelData)
+                if (bookmarked) Api.saveBookmark(modelData, app)
+                else Api.removeBookmark(modelData, app)
             } }
 
         PullDownMenu {

@@ -62,11 +62,11 @@ Page {
         }
 
         delegate: NewsDelegate {
-            teaser: model
+            teaser: model; bookmarked: Api.isBookmarked(model, app)
             showImage: true
             onToggleBookmark: function(bookmarked) {
-                if (bookmarked) Api.saveBookmark(model)
-                else Api.removeBookmark(model)
+                if (bookmarked) Api.saveBookmark(model, app)
+                else Api.removeBookmark(model, app)
             }
         }
 

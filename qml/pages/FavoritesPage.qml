@@ -14,7 +14,7 @@ Page {
     SilicaListView {
         id: listView
         anchors.fill: parent
-        model: Api.loadBookmarks()
+        model: Api.loadBookmarks(app)
         spacing: Theme.paddingMedium
 
         header: PageHeader { title: "Favoriten" }
@@ -23,8 +23,8 @@ Page {
             MenuItem {
                 text: "Alle entfernen"
                 onClicked: {
-                    Api.clearBookmarks()
-                    listView.model = Api.loadBookmarks()
+                    Api.clearBookmarks(app)
+                    listView.model = Api.loadBookmarks(app)
                 }
             }
             MenuItem {
@@ -33,10 +33,10 @@ Page {
             }
         }
 
-        delegate: NewsDelegate { teaser: modelData
+        delegate: NewsDelegate { teaser: modelData; bookmarked: Api.isBookmarked(modelData, app)
             onToggleBookmark: function(bookmarked) {
-                if (bookmarked) Api.saveBookmark(modelData)
-                else { Api.removeBookmark(modelData); listView.model = Api.loadBookmarks() }
+                if (bookmarked) Api.saveBookmark(modelData, app)
+                else { Api.removeBookmark(modelData, app); listView.model = Api.loadBookmarks(app) }
             } }
 
         ViewPlaceholder {
