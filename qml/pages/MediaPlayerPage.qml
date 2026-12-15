@@ -6,7 +6,6 @@
 import QtQuick 2.0
 import QtMultimedia 5.6
 import Sailfish.Silica 1.0
-import Nemo.KeepAlive 1.2
 
 // Plays a single video or audio stream. Tap toggles play/pause.
 Page {
@@ -35,10 +34,6 @@ Page {
         id: player
         source: page.source
         autoPlay: true
-    }
-
-    DisplayBlanking {
-        preventBlanking: page.playing && !page.audioOnly
     }
 
     Rectangle {
