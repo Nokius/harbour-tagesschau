@@ -5,7 +5,7 @@ TARGET = harbour-tagesschau
 CONFIG += sailfishapp
 
 # Passed in by the .spec (qmake VERSION=...); fallback for Qt Creator builds.
-isEmpty(VERSION): VERSION = 0.2.0
+isEmpty(VERSION): VERSION = 0.3.0
 DEFINES += APP_VERSION=\\\"$$VERSION\\\"
 
 SOURCES += src/harbour-tagesschau.cpp

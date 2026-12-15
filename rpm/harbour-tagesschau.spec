@@ -1,6 +1,6 @@
 Name:       harbour-tagesschau
 Summary:    Inoffizieller tagesschau-Client
-Version:    0.2.0
+Version:    0.3.0
 Release:    1
 License:    WTFPL
 URL:        https://github.com/Nokius/harbour-tagesschau
