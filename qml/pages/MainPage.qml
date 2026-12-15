@@ -1,10 +1,11 @@
-﻿/*
+/*
   Copyright (C) 2015-2026 Nokius
   Licensed under the WTFPL, Version 2. See LICENSE for details.
 */
 
 import QtQuick 2.0
 import Sailfish.Silica 1.0
+import "../js/api.js" as Api
 
 Page {
     id: page
@@ -17,7 +18,11 @@ Page {
 
         header: PageHeader { title: "Nachrichtenüberblick" }
 
-        delegate: NewsDelegate { teaser: modelData }
+        delegate: NewsDelegate { teaser: modelData
+            onToggleBookmark: function(bookmarked) {
+                if (bookmarked) Api.saveBookmark(modelData)
+                else Api.removeBookmark(modelData)
+            } }
 
         PullDownMenu {
             busy: app.homeLoading

@@ -157,53 +157,51 @@ function toSearchResults(items) {
     return result
 }
 
-// Bookmark storage using localStorage (no Qt.labs.settings!)
+// Bookmark storage.
+// NOTE: Qt 5.6 QML has no `localStorage` global, and `Qt.labs.settings`
+// is not guaranteed to be present on Sailfish OS. Both throw at runtime.
+// Keep the store in memory (per app run) until a dependency-free,
+// persistent backend (e.g. QtQuick.LocalStorage) is verified on device.
+var _bookmarks = []
+
 function loadBookmarks(pageObj) {
-    var bookmarks = []
-    try {
-        var data = localStorage.getItem("bookmarks")
-        if (data) {
-            bookmarks = JSON.parse(data) || []
-        }
-    } catch (e) {
-        console.log("Failed to load bookmarks:", e)
-    }
-    return bookmarks
+    return _bookmarks
 }
 
 function saveBookmark(teaser, pageObj) {
     if (!teaser || !teaser.shareURL) return false
-    var bookmarks = loadBookmarks(pageObj)
-    var existing = bookmarks.findIndex(function(b) { return b.shareURL === teaser.shareURL })
-    if (existing >= 0) bookmarks.splice(existing, 1)
-    bookmarks.push(teaser)
-    try {
-        localStorage.setItem("bookmarks", JSON.stringify(bookmarks))
-        return true
-    } catch (e) {
-        console.log("Failed to save bookmark:", e)
-        return false
+    for (var i = 0; i < _bookmarks.length; i++) {
+        if (_bookmarks[i].shareURL === teaser.shareURL) {
+            _bookmarks[i] = teaser
+            return true
+        }
     }
+    _bookmarks.push(teaser)
+    return true
 }
 
 function removeBookmark(teaser, pageObj) {
     if (!teaser || !teaser.shareURL) return false
-    var bookmarks = loadBookmarks(pageObj)
-    var existing = bookmarks.findIndex(function(b) { return b.shareURL === teaser.shareURL })
-    if (existing >= 0) bookmarks.splice(existing, 1)
-    try {
-        localStorage.setItem("bookmarks", JSON.stringify(bookmarks))
-        return true
-    } catch (e) {
-        console.log("Failed to remove bookmark:", e)
-        return false
+    for (var i = 0; i < _bookmarks.length; i++) {
+        if (_bookmarks[i].shareURL === teaser.shareURL) {
+            _bookmarks.splice(i, 1)
+            return true
+        }
     }
+    return false
+}
+
+function clearBookmarks() {
+    _bookmarks.splice(0, _bookmarks.length)
+    return true
 }
 
 function isBookmarked(teaser, pageObj) {
     if (!teaser || !teaser.shareURL) return false
-    var bookmarks = loadBookmarks(pageObj)
-    return bookmarks.some(function(b) { return b.shareURL === teaser.shareURL })
+    for (var i = 0; i < _bookmarks.length; i++) {
+        if (_bookmarks[i].shareURL === teaser.shareURL) return true
+    }
+    return false
 }
 
 // Normalise the "content" array of a details document into render blocks:
@@ -272,10 +270,10 @@ function toBlocks(content) {
     return blocks
 }
 
-// Convert a details JSON document into an article object.
-// Includes lead video (if present) and all content blocks.
+// Normalise a details document into { title, topline, date, image, shareURL, blocks }.
 function toArticle(data) {
     var blocks = toBlocks(data.content)
+    // Lead video of a story, or a pure video document without content.
     var lead = data.video || (data.streams ? data : null)
     if (lead) {
         var stream = videoStream(lead.streams)

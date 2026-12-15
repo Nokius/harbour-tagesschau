@@ -325,7 +325,11 @@ Page {
 
             Repeater {
                 model: block ? block.items : []
-                delegate: NewsDelegate { teaser: modelData; showImage: false }
+                delegate: NewsDelegate { teaser: modelData; showImage: false
+                onToggleBookmark: function(bookmarked) {
+                    if (bookmarked) Api.saveBookmark(modelData)
+                    else Api.removeBookmark(modelData)
+                } }
             }
         }
     }
