@@ -45,7 +45,11 @@ Page {
 
         header: PageHeader { title: page.title }
 
-        delegate: NewsDelegate { teaser: model }
+        delegate: NewsDelegate { teaser: model
+            onToggleBookmark: function(bookmarked) {
+                if (bookmarked) Api.saveBookmark(model)
+                else Api.removeBookmark(model)
+            } }
 
         PullDownMenu {
             busy: page.loading

@@ -59,7 +59,11 @@ Page {
         section.property: "section"
         section.delegate: SectionHeader { text: section }
 
-        delegate: NewsDelegate { teaser: model }
+        delegate: NewsDelegate { teaser: model
+            onToggleBookmark: function(bookmarked) {
+                if (bookmarked) Api.saveBookmark(model)
+                else Api.removeBookmark(model)
+            } }
 
         PullDownMenu {
             busy: page.pending > 0

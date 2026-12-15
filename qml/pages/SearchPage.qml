@@ -64,6 +64,10 @@ Page {
         delegate: NewsDelegate {
             teaser: model
             showImage: true
+            onToggleBookmark: function(bookmarked) {
+                if (bookmarked) Api.saveBookmark(model)
+                else Api.removeBookmark(model)
+            }
         }
 
         PullDownMenu {

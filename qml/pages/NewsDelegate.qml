@@ -14,6 +14,8 @@ ListItem {
     property var teaser
     property bool showImage: true
     property bool bookmarked: false
+    // Set by the parent page (which imports Api). Receives the new state.
+    property var onToggleBookmark
 
     function open() {
         if (teaser.type === "video" && teaser.stream) {
@@ -31,12 +33,8 @@ ListItem {
     }
 
     function toggleBookmark() {
-        if (item.bookmarked) {
-            Api.removeBookmark(item.teaser)
-        } else {
-            Api.saveBookmark(item.teaser)
-        }
         item.bookmarked = !item.bookmarked
+        if (item.onToggleBookmark) item.onToggleBookmark(item.bookmarked)
     }
 
     width: parent ? parent.width : 0
@@ -56,14 +54,10 @@ ListItem {
         }
         MenuItem {
             text: item.bookmarked ? "Von Favoriten entfernen" : "Zu Favoriten hinzufügen"
-            iconSource: "image://theme/icon-m-favorite" + (item.bookmarked ? "-off" : "")
             onClicked: item.toggleBookmark()
         }
     }
 
-    Component.onCompleted: {
-        item.bookmarked = Api.isBookmarked(item.teaser)
-    }
 
     Column {
         id: column
