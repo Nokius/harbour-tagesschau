@@ -10,6 +10,7 @@ import "../js/api.js" as Api
 // Bookmarks live in api.js (in-memory for now), so this page only reflects them.
 Page {
     id: page
+    allowedOrientations: Orientation.All
 
     SilicaListView {
         id: listView

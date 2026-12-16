@@ -9,6 +9,7 @@ import "../js/api.js" as Api
 
 Page {
     id: page
+    allowedOrientations: Orientation.All
 
     property string query: ""
     property bool loading: false

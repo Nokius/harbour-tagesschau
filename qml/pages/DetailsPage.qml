@@ -10,6 +10,7 @@ import "../js/api.js" as Api
 // Full article: renders the api2u details document block by block.
 Page {
     id: page
+    allowedOrientations: Orientation.All
 
     property string url
     property var article: null

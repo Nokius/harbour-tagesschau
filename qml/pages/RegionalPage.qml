@@ -8,6 +8,7 @@ import Sailfish.Silica 1.0
 import "../js/api.js" as Api
 
 Page {
+    allowedOrientations: Orientation.All
     SilicaListView {
         anchors.fill: parent
         model: Api.REGIONS

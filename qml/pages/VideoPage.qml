@@ -10,6 +10,7 @@ import "../js/api.js" as Api
 // Livestream and latest broadcasts (channels) followed by the latest videos.
 Page {
     id: page
+    allowedOrientations: Orientation.All
 
     property int pending: 0
     property string error: ""

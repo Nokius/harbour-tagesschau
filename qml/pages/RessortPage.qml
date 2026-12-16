@@ -10,6 +10,7 @@ import "../js/api.js" as Api
 // Generic news list for any api2u "news" URL (ressort, region, videos).
 Page {
     id: page
+    allowedOrientations: Orientation.All
 
     property string title
     property string url
