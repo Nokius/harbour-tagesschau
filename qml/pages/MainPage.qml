@@ -65,12 +65,12 @@ Page {
         PullDownMenu {
             busy: app.homeLoading
             MenuItem {
-                text: "Favoriten"
-                onClicked: pageStack.push(Qt.resolvedUrl("FavoritesPage.qml"))
-            }
-            MenuItem {
                 text: "Über"
                 onClicked: pageStack.push(Qt.resolvedUrl("AboutPage.qml"))
+            }
+            MenuItem {
+                text: "Favoriten"
+                onClicked: pageStack.push(Qt.resolvedUrl("FavoritesPage.qml"))
             }
             MenuItem {
                 text: "Rubriken"
