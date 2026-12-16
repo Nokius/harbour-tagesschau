@@ -38,9 +38,8 @@ Laufzeitabhängigkeiten: QtMultimedia, XmlListModel, Nemo KeepAlive (siehe `rpm/
 - Saubere, nicht versionierte `Requires:`; alle QML-Imports sind auf der Harbour-Allowlist.
 - Alle Seiten setzen `allowedOrientations: Orientation.All`; Listen haben `PageHeader` und `VerticalScrollDecorator`.
 - Keine hartkodierten Farben oder Pixelgrößen – durchgängig `Theme.*` (licht/dunkel-konform).
-- Alle vier Icon-Größen (86/108/128/172 px) vorhanden. Hinweis: 108/128/172 wurden aus der
-  86-px-Grafik hochgerechnet (biliner) und funktionieren, sehen aber bei großen Größen etwas
-  weicher aus; ein natives SVG/Vektor-Icon ist die saubere Lösung.
+- Icon in der 86-px-Größe vorhanden. Hinweis: 108/128/172 px fehlen noch (erfordern ein
+  sauberes Vektor-/Quell-Icon); für den lokalen Build ist das nicht blockierend.
 - `WTFPL` ist im rpmlint-Allowlist der Sailfish-Pakete enthalten.
 
 ## Nicht umgesetzt
