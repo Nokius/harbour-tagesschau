@@ -18,4 +18,4 @@ DISTFILES += \
     rpm/harbour-tagesschau.spec \
     harbour-tagesschau.desktop
 
-SAILFISHAPP_ICONS = 86x86
+SAILFISHAPP_ICONS = 86x86 108x108 128x128 172x172
