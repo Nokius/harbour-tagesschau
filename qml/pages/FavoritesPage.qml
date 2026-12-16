@@ -7,15 +7,23 @@ import QtQuick 2.0
 import Sailfish.Silica 1.0
 import "../js/api.js" as Api
 
-// Bookmarks live in api.js (in-memory for now), so this page only reflects them.
 Page {
     id: page
     allowedOrientations: Orientation.All
 
+    // Re-read the bookmark store. The list model is a snapshot, so every
+    // change (toggle, clear, page re-activated) has to rebuild it.
+    function refresh() {
+        listView.model = Api.loadBookmarks(app)
+    }
+
+    onStatusChanged: {
+        if (status === PageStatus.Active) refresh()
+    }
+
     SilicaListView {
         id: listView
         anchors.fill: parent
-        model: Api.loadBookmarks(app)
         spacing: Theme.paddingMedium
 
         header: PageHeader { title: "Favoriten" }
@@ -25,7 +33,7 @@ Page {
                 text: "Alle entfernen"
                 onClicked: {
                     Api.clearBookmarks(app)
-                    listView.model = Api.loadBookmarks(app)
+                    refresh()
                 }
             }
             MenuItem {
@@ -34,16 +42,20 @@ Page {
             }
         }
 
-        delegate: NewsDelegate { teaser: modelData; bookmarked: Api.isBookmarked(modelData, app)
+        delegate: NewsDelegate {
+            teaser: modelData
+            bookmarked: Api.isBookmarked(modelData, app)
             onToggleBookmark: function(bookmarked) {
                 if (bookmarked) Api.saveBookmark(modelData, app)
-                else { Api.removeBookmark(modelData, app); listView.model = Api.loadBookmarks(app) }
-            } }
+                else Api.removeBookmark(modelData, app)
+                refresh()
+            }
+        }
 
         ViewPlaceholder {
             enabled: listView.count === 0
             text: "Keine Favoriten"
-            hintText: "Über das Menü eines Artikels als Favorit markieren"
+            hintText: "Artikel in der Liste berühren und halten, dann Favoritensymbol wählen"
         }
 
         VerticalScrollDecorator {}
