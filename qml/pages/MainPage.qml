@@ -66,7 +66,6 @@ Page {
             busy: app.homeLoading
             MenuItem {
                 text: "Favoriten"
-                iconSource: "image://theme/icon-m-favorite"
                 onClicked: pageStack.push(Qt.resolvedUrl("FavoritesPage.qml"))
             }
             MenuItem {
