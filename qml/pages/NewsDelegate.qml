@@ -91,7 +91,7 @@ ListItem {
             visible: text !== ""
             text: (item.teaser.breakingNews ? "EILMELDUNG · " : "") + item.teaser.topline
             font.pixelSize: Theme.fontSizeExtraSmall
-            color: item.teaser.breakingNews ? "#cc0000" : Theme.secondaryHighlightColor
+            color: item.teaser.breakingNews ? Theme.highlightColor : Theme.secondaryHighlightColor
             wrapMode: Text.Wrap
         }
 

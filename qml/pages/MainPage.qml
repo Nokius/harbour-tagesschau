@@ -25,7 +25,7 @@ Page {
                     height: Theme.paddingLarge * 2.4
                     Rectangle {
                         anchors.fill: parent
-                        color: "#b03a2e"
+                        color: Theme.rgba(Theme.highlightColor, 0.85)
                     }
                     Label {
                         anchors.verticalCenter: parent.verticalCenter
@@ -33,7 +33,7 @@ Page {
                         anchors.right: bannerIcon.right
                         anchors.margins: Theme.paddingMedium
                         text: "EILMELDUNG  " + modelData.title
-                        color: "white"
+                        color: Theme.primaryColor
                         font.bold: true
                         elide: Text.ElideRight
                     }
