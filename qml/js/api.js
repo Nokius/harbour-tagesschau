@@ -158,13 +158,25 @@ function toSearchResults(items) {
 }
 
 // Bookmark storage using QSettings (Qt.labs.settings).
-// PROVEN on device (build 86d7bf1): the Settings objects must be created
-// with a parent QML object, otherwise the component cannot be instantiated.
-// All call sites pass the root window (app) as anchor so that every page
-// and delegate shares ONE settings scope and therefore one bookmark list.
+// PROVEN on device (build 86d7bf1): the Settings object must be created with
+// a parent QML object, otherwise the component cannot be instantiated. All
+// call sites pass the root window (app) as anchor so every page and delegate
+// shares ONE settings scope and therefore one bookmark list.
+//
+// CRITICAL: all operations must reuse a SINGLE Settings instance. QSettings
+// keeps an in-memory cache and only flushes it to disk on sync()/destruction.
+// Creating a fresh Settings per call (Qt.createQmlObject) made save() write
+// into one cache while load()/isBookmarked() read another (stale, from disk),
+// so freshly added favorites never showed up. The instance is cached per
+// anchor; mutations sync() so persistence also survives a force-kill.
 function bookmarkKey(id) { return "bookmarks/" + id }
+var _bookmarkSettings = null
+var _bookmarkSettingsAnchor = null
 function bookmarkSettings(anchor) {
-    return Qt.createQmlObject("import Qt.labs.settings 1.0; Settings {}", anchor || null)
+    if (_bookmarkSettings && _bookmarkSettingsAnchor === anchor) return _bookmarkSettings
+    _bookmarkSettings = Qt.createQmlObject("import Qt.labs.settings 1.0; Settings {}", anchor || null)
+    _bookmarkSettingsAnchor = anchor
+    return _bookmarkSettings
 }
 function loadBookmarks(anchor) {
     var bookmarks = []
@@ -188,6 +200,7 @@ function saveBookmark(teaser, anchor) {
     var settings = bookmarkSettings(anchor)
     if (!settings) return false
     settings.setValue(bookmarkKey(teaser.shareURL), JSON.stringify(teaser))
+    settings.sync()
     return true
 }
 function removeBookmark(teaser, anchor) {
@@ -195,6 +208,7 @@ function removeBookmark(teaser, anchor) {
     var settings = bookmarkSettings(anchor)
     if (!settings) return false
     settings.remove(bookmarkKey(teaser.shareURL))
+    settings.sync()
     return true
 }
 function clearBookmarks(anchor) {
@@ -204,6 +218,7 @@ function clearBookmarks(anchor) {
     for (var i = 0; i < keys.length; i++) {
         if (keys[i].indexOf("bookmarks/") === 0) settings.remove(keys[i])
     }
+    settings.sync()
     return true
 }
 function isBookmarked(teaser, anchor) {
