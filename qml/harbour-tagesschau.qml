@@ -16,6 +16,9 @@ ApplicationWindow {
     property var breakingNews: []
     property bool homeLoading: false
     property string homeError: ""
+    // Shared slot for the single bookmark QSettings instance; api.js
+    // (bookmarkSettings) populates it lazily on first use.
+    property var bookmarkStore: null
 
     function loadHome() {
         homeLoading = true

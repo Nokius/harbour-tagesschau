@@ -169,14 +169,18 @@ function toSearchResults(items) {
 // into one cache while load()/isBookmarked() read another (stale, from disk),
 // so freshly added favorites never showed up. The instance is cached per
 // anchor; mutations sync() so persistence also survives a force-kill.
+// The ONE instance lives on the shared root object (anchor.bookmarkStore),
+// NOT in a module-local variable. QML modules have a per-file JS scope, so a
+// module-local "cached" var is a different object in every file -- exactly
+// the bug that kept saved favourites invisible to the Favourites page.
 function bookmarkKey(id) { return "bookmarks/" + id }
-var _bookmarkSettings = null
-var _bookmarkSettingsAnchor = null
 function bookmarkSettings(anchor) {
-    if (_bookmarkSettings && _bookmarkSettingsAnchor === anchor) return _bookmarkSettings
-    _bookmarkSettings = Qt.createQmlObject("import Qt.labs.settings 1.0; Settings {}", anchor || null)
-    _bookmarkSettingsAnchor = anchor
-    return _bookmarkSettings
+    if (anchor && anchor.bookmarkStore) return anchor.bookmarkStore
+    if (anchor) {
+        anchor.bookmarkStore = Qt.createQmlObject("import Qt.labs.settings 1.0; Settings {}", anchor)
+        return anchor.bookmarkStore
+    }
+    return null
 }
 function loadBookmarks(anchor) {
     var bookmarks = []
