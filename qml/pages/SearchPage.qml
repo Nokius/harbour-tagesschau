@@ -55,7 +55,6 @@ Page {
                 text: page.query
                 placeholderText: "Suchbegriff eingeben (min. 2 Zeichen)"
                 enterKeyAction: EnterKeyAction.Done
-                enterKeyIcon: StandardIcon.Done
                 enterKeyLabel: qsTr("Suchen")
                 onAccepted: page.loadSearch()
                 onTextEdited: page.loadSearch()
