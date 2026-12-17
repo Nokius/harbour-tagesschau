@@ -186,6 +186,9 @@ function loadBookmarks(anchor) {
     var bookmarks = []
     var settings = bookmarkSettings(anchor)
     if (!settings) return bookmarks
+    // Force a disk re-read. Every mutation already sync()s to disk, so this
+    // is safe and guarantees the list reflects the file, not a stale cache.
+    settings.reinitialize()
     var keys = settings.allKeys()
     for (var i = 0; i < keys.length; i++) {
         if (keys[i].indexOf("bookmarks/") === 0) {
