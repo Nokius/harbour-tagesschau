@@ -71,7 +71,7 @@ Page {
         anchors.centerIn: parent
         size: BusyIndicatorSize.Large
         running: player.status === MediaPlayer.State.Loading || player.status === MediaPlayer.State.Stalled
-                 || player.status === MediaPlayer.State.Buffered
+                 || player.status === MediaPlayer.State.Buffering
     }
 
     Label {
