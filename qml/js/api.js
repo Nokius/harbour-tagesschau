@@ -55,10 +55,10 @@ function getJson(url, onSuccess, onError) {
         done = true
         onSuccess(data)
     }
+    // NOTE: Qt 5.6's QML XMLHttpRequest has NO setTimeout()/timeout option.
+    // Do not add one here -- calling it throws before send() and breaks every
+    // request. A failed or refused connection still surfaces via status 0.
     xhr.open("GET", url)
-    // Qt's XHR never times out by itself; a stalled connection would leave
-    // the pull-down menu "busy" forever. 30s -> status 0 -> handled as error.
-    xhr.setTimeout(30000)
     xhr.send()
     return xhr
 }
