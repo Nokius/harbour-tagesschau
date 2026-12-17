@@ -56,6 +56,9 @@ function getJson(url, onSuccess, onError) {
         onSuccess(data)
     }
     xhr.open("GET", url)
+    // Qt's XHR never times out by itself; a stalled connection would leave
+    // the pull-down menu "busy" forever. 30s -> status 0 -> handled as error.
+    xhr.setTimeout(30000)
     xhr.send()
     return xhr
 }
