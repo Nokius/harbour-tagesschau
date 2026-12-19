@@ -55,6 +55,9 @@ function getJson(url, onSuccess, onError) {
         done = true
         onSuccess(data)
     }
+    // NOTE: Qt 5.6's QML XMLHttpRequest has NO setTimeout()/timeout option.
+    // Do not add one here -- calling it throws before send() and breaks every
+    // request. A failed or refused connection still surfaces via status 0.
     xhr.open("GET", url)
     xhr.send()
     return xhr
@@ -157,51 +160,79 @@ function toSearchResults(items) {
     return result
 }
 
-// Bookmark storage.
-// NOTE: Qt 5.6 QML has no `localStorage` global, and `Qt.labs.settings`
-// is not guaranteed to be present on Sailfish OS. Both throw at runtime.
-// Keep the store in memory (per app run) until a dependency-free,
-// persistent backend (e.g. QtQuick.LocalStorage) is verified on device.
-var _bookmarks = []
-
-function loadBookmarks(pageObj) {
-    return _bookmarks
+// Bookmark storage using QSettings (Qt.labs.settings).
+// PROVEN on device (build 86d7bf1): the Settings object must be created with
+// a parent QML object, otherwise the component cannot be instantiated. All
+// call sites pass the root window (app) as anchor so every page and delegate
+// shares ONE settings scope and therefore one bookmark list.
+//
+// CRITICAL: all operations must reuse a SINGLE Settings instance. QSettings
+// keeps an in-memory cache and only flushes it to disk on sync()/destruction.
+// Creating a fresh Settings per call (Qt.createQmlObject) made save() write
+// into one cache while load()/isBookmarked() read another (stale, from disk),
+// so freshly added favorites never showed up. The instance is cached per
+// anchor; mutations sync() so persistence also survives a force-kill.
+// The ONE instance lives on the shared root object (anchor.bookmarkStore),
+// NOT in a module-local variable. QML modules have a per-file JS scope, so a
+// module-local "cached" var is a different object in every file -- exactly
+// the bug that kept saved favourites invisible to the Favourites page.
+function bookmarkKey(id) { return "bookmarks/" + id }
+function bookmarkSettings(anchor) {
+    if (anchor && anchor.bookmarkStore) return anchor.bookmarkStore
+    if (anchor) {
+        anchor.bookmarkStore = Qt.createQmlObject("import Qt.labs.settings 1.0; Settings {}", anchor)
+        return anchor.bookmarkStore
+    }
+    return null
 }
-
-function saveBookmark(teaser, pageObj) {
-    if (!teaser || !teaser.shareURL) return false
-    for (var i = 0; i < _bookmarks.length; i++) {
-        if (_bookmarks[i].shareURL === teaser.shareURL) {
-            _bookmarks[i] = teaser
-            return true
+function loadBookmarks(anchor) {
+    var bookmarks = []
+    var settings = bookmarkSettings(anchor)
+    if (!settings) return bookmarks
+    var keys = settings.allKeys()
+    for (var i = 0; i < keys.length; i++) {
+        if (keys[i].indexOf("bookmarks/") === 0) {
+            try {
+                var data = JSON.parse(settings.value(keys[i]))
+                bookmarks.push(data)
+            } catch (e) {
+                console.log("Failed to parse bookmark:", keys[i])
+            }
         }
     }
-    _bookmarks.push(teaser)
+    return bookmarks
+}
+function saveBookmark(teaser, anchor) {
+    if (!teaser || !teaser.shareURL) return false
+    var settings = bookmarkSettings(anchor)
+    if (!settings) return false
+    settings.setValue(bookmarkKey(teaser.shareURL), JSON.stringify(teaser))
+    settings.sync()
     return true
 }
-
-function removeBookmark(teaser, pageObj) {
+function removeBookmark(teaser, anchor) {
     if (!teaser || !teaser.shareURL) return false
-    for (var i = 0; i < _bookmarks.length; i++) {
-        if (_bookmarks[i].shareURL === teaser.shareURL) {
-            _bookmarks.splice(i, 1)
-            return true
-        }
-    }
-    return false
-}
-
-function clearBookmarks() {
-    _bookmarks.splice(0, _bookmarks.length)
+    var settings = bookmarkSettings(anchor)
+    if (!settings) return false
+    settings.remove(bookmarkKey(teaser.shareURL))
+    settings.sync()
     return true
 }
-
-function isBookmarked(teaser, pageObj) {
-    if (!teaser || !teaser.shareURL) return false
-    for (var i = 0; i < _bookmarks.length; i++) {
-        if (_bookmarks[i].shareURL === teaser.shareURL) return true
+function clearBookmarks(anchor) {
+    var settings = bookmarkSettings(anchor)
+    if (!settings) return false
+    var keys = settings.allKeys()
+    for (var i = 0; i < keys.length; i++) {
+        if (keys[i].indexOf("bookmarks/") === 0) settings.remove(keys[i])
     }
-    return false
+    settings.sync()
+    return true
+}
+function isBookmarked(teaser, anchor) {
+    if (!teaser || !teaser.shareURL) return false
+    var settings = bookmarkSettings(anchor)
+    if (!settings) return false
+    return settings.contains(bookmarkKey(teaser.shareURL))
 }
 
 // Normalise the "content" array of a details document into render blocks:

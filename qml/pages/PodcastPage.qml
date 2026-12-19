@@ -10,6 +10,7 @@ import Sailfish.Silica 1.0
 // Episodes of one podcast RSS feed.
 Page {
     id: page
+    allowedOrientations: Orientation.All
 
     property string title
     property string url

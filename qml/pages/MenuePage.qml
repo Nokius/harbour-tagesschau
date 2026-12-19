@@ -9,6 +9,7 @@ import "../js/api.js" as Api
 
 Page {
     id: page
+    allowedOrientations: Orientation.All
 
     // ressort: api2u ressort key, target: QML page, link: external web page
     ListModel {

@@ -10,6 +10,7 @@ import "../js/api.js" as Api
 // Livestream and latest broadcasts (channels) followed by the latest videos.
 Page {
     id: page
+    allowedOrientations: Orientation.All
 
     property int pending: 0
     property string error: ""
@@ -59,10 +60,10 @@ Page {
         section.property: "section"
         section.delegate: SectionHeader { text: section }
 
-        delegate: NewsDelegate { teaser: model
+        delegate: NewsDelegate { teaser: model; bookmarked: Api.isBookmarked(model, app)
             onToggleBookmark: function(bookmarked) {
-                if (bookmarked) Api.saveBookmark(model)
-                else Api.removeBookmark(model)
+                if (bookmarked) Api.saveBookmark(model, app)
+                else Api.removeBookmark(model, app)
             } }
 
         PullDownMenu {

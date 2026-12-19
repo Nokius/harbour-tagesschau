@@ -9,6 +9,7 @@ import "../js/api.js" as Api
 
 Page {
     id: page
+    allowedOrientations: Orientation.All
 
     property string query: ""
     property bool loading: false
@@ -54,7 +55,6 @@ Page {
                 text: page.query
                 placeholderText: "Suchbegriff eingeben (min. 2 Zeichen)"
                 enterKeyAction: EnterKeyAction.Done
-                enterKeyIcon: StandardIcon.Done
                 enterKeyLabel: qsTr("Suchen")
                 onAccepted: page.loadSearch()
                 onTextEdited: page.loadSearch()
@@ -62,11 +62,11 @@ Page {
         }
 
         delegate: NewsDelegate {
-            teaser: model
+            teaser: model; bookmarked: Api.isBookmarked(model, app)
             showImage: true
             onToggleBookmark: function(bookmarked) {
-                if (bookmarked) Api.saveBookmark(model)
-                else Api.removeBookmark(model)
+                if (bookmarked) Api.saveBookmark(model, app)
+                else Api.removeBookmark(model, app)
             }
         }
 

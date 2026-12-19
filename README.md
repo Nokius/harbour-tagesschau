@@ -5,6 +5,9 @@ Inoffizielle, native tagesschau-App für **Sailfish OS** (QML/Silica).
 ## Funktionen
 
 - Nachrichtenüberblick (Startseite) mit Cover-Anzeige der Top-Meldungen
+  und roten „Eilmeldung“-Bannern
+- Favoriten: Lesezeichen für Meldungen, über Neustarts hinweg gespeichert
+  (Menü auf der Startseite)
 - Rubriken: Inland, Ausland, Wirtschaft, Wissen, Wetter – mit „Ältere Meldungen laden“
 - Regionalnachrichten für alle 16 Bundesländer
 - Artikelansicht: Text, Zwischenüberschriften, Zitate, Infoboxen, Bildergalerien,
@@ -29,6 +32,15 @@ sfdk build
 ```
 
 Laufzeitabhängigkeiten: QtMultimedia, XmlListModel, Nemo KeepAlive (siehe `rpm/*.spec`).
+
+## Standards (Sailfish OS / Harbour)
+
+- Saubere, nicht versionierte `Requires:`; alle QML-Imports sind auf der Harbour-Allowlist.
+- Alle Seiten setzen `allowedOrientations: Orientation.All`; Listen haben `PageHeader` und `VerticalScrollDecorator`.
+- Keine hartkodierten Farben oder Pixelgrößen – durchgängig `Theme.*` (licht/dunkel-konform).
+- Icon in der 86-px-Größe vorhanden. Hinweis: 108/128/172 px fehlen noch (erfordern ein
+  sauberes Vektor-/Quell-Icon); für den lokalen Build ist das nicht blockierend.
+- `WTFPL` ist im rpmlint-Allowlist der Sailfish-Pakete enthalten.
 
 ## Nicht umgesetzt
 

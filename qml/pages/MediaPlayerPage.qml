@@ -6,7 +6,6 @@
 import QtQuick 2.0
 import QtMultimedia 5.6
 import Sailfish.Silica 1.0
-import Nemo.KeepAlive 1.2
 
 // Plays a single video or audio stream. Tap toggles play/pause.
 Page {
@@ -17,7 +16,7 @@ Page {
     property string image
     property bool audioOnly: false
 
-    readonly property bool playing: player.playbackState === MediaPlayer.PlayingState
+    readonly property bool playing: player.playbackState === MediaPlayer.State.Playing
     // HLS livestreams report no duration
     readonly property bool seekable: player.seekable && player.duration > 0
 
@@ -35,10 +34,6 @@ Page {
         id: player
         source: page.source
         autoPlay: true
-    }
-
-    DisplayBlanking {
-        preventBlanking: page.playing && !page.audioOnly
     }
 
     Rectangle {
@@ -75,14 +70,14 @@ Page {
     BusyIndicator {
         anchors.centerIn: parent
         size: BusyIndicatorSize.Large
-        running: player.status === MediaPlayer.Loading || player.status === MediaPlayer.Stalled
-                 || player.status === MediaPlayer.Buffering
+        running: player.status === MediaPlayer.State.Loading || player.status === MediaPlayer.State.Stalled
+                 || player.status === MediaPlayer.State.Buffering
     }
 
     Label {
         anchors.centerIn: parent
         width: parent.width - 2 * Theme.horizontalPageMargin
-        visible: player.error !== MediaPlayer.NoError
+        visible: player.error !== MediaPlayer.Error.NoError
         text: "Wiedergabe nicht möglich:\n" + player.errorString
         wrapMode: Text.Wrap
         horizontalAlignment: Text.AlignHCenter

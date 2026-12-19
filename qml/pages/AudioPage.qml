@@ -9,6 +9,7 @@ import "../js/api.js" as Api
 
 // The api2u has no audio listing; the official podcast feeds are used instead.
 Page {
+    allowedOrientations: Orientation.All
     SilicaListView {
         anchors.fill: parent
         model: Api.PODCASTS

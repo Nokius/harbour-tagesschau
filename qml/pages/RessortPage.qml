@@ -10,6 +10,7 @@ import "../js/api.js" as Api
 // Generic news list for any api2u "news" URL (ressort, region, videos).
 Page {
     id: page
+    allowedOrientations: Orientation.All
 
     property string title
     property string url
@@ -45,10 +46,10 @@ Page {
 
         header: PageHeader { title: page.title }
 
-        delegate: NewsDelegate { teaser: model
+        delegate: NewsDelegate { teaser: model; bookmarked: Api.isBookmarked(model, app)
             onToggleBookmark: function(bookmarked) {
-                if (bookmarked) Api.saveBookmark(model)
-                else Api.removeBookmark(model)
+                if (bookmarked) Api.saveBookmark(model, app)
+                else Api.removeBookmark(model, app)
             } }
 
         PullDownMenu {
